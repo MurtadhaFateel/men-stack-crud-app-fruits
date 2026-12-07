@@ -9,6 +9,17 @@
 <body>
     <%- include('../partials/nav.ejs') %>
     <h1>Add a Fruit</h1>
-    <form action="/fruits"></form>
+    <form action="/fruits" method="POST">
+        <label for="name">Fruit name:</label>
+        <input type="text" name="name" id="name">
+
+        <label for="image">Image URL</label>
+        <input type="url" name="image" id="image">
+
+        <div>
+        <label for="is-ready">Ready to eat?</label>
+        <input type="checkbox" name="isReadyToEat" id="is-ready">
+        </div>
+    </form>
 </body>
 </html>
