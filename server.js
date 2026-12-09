@@ -4,6 +4,7 @@ const dotenv = require('dotenv')
 dotenv.config()
 const mongoose = require('mongoose')
 const morgan = require('morgan')
+const methodOverride = require('method-override')
 const app = express()
 
 const Fruit = require('./models/fruit.js')
@@ -16,9 +17,10 @@ mongoose.connection.on('connected', () => {
 })
 
 app.use(morgan('dev'))
-//Middleware
+//Middlewares 
 app.use(express.urlencoded({ extended: false}))
 app.use(express.static('public'))
+app.use(methodOverride('_method'))
 
 app.get('/', (req,res) => {
     // res.send('Our Fruits app is running! 🐒')
@@ -58,6 +60,31 @@ app.get('/fruits/:fruitId' , async (req, res) => {
     res.render('fruits/show.ejs', {
         fruit: foundFruit    
     })
+})
+
+app.delete('/fruits/:fruitId', async (req, res) => {
+    const fruitId = req.params.fruitId
+    await Fruit.findByIdAndDelete(fruitId)
+    res.redirect('/fruits')
+})
+
+app.get('/fruits/:fruitId/edit', async (req, res) => {
+    const foundFruit = await Fruit.findById(req.params.fruitId)
+    console.log('foundFruit')
+    res.render('fruits/edit.ejs' , {
+        fruit: foundFruit
+    })
+}) 
+
+app.put('/fruits/:fruitId', async (req, res) => {
+        if(req.body.isReadyToEat === 'on') {
+        req.body.isReadyToEat = true
+    } else {
+        req.body.isReadyToEat = false
+    }
+
+    const foundFruit = await Fruit.findByIdAndUpdate(req.params.fruitId, req.body)
+    res.redirect(`/fruits/${req.params.fruitId}`)
 })
 
 app.listen(3000, () => {
